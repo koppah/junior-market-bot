@@ -12,6 +12,7 @@ Route::post('/logout', [AdminLoginController::class, 'logout'])->middleware('adm
 Route::middleware('admin.auth')->group(function () {
     Route::get('/dashboard', [AdController::class, 'index'])->name('dashboard');
     Route::post('/ads', [AdController::class, 'store'])->name('ads.store');
+    Route::post('/ads/import', [AdController::class, 'import'])->middleware('throttle:5,1')->name('ads.import');
     Route::patch('/ads/{ad}/status', [AdController::class, 'updateStatus'])->name('ads.status');
     Route::delete('/ads/{ad}', [AdController::class, 'destroy'])->name('ads.destroy');
 });
