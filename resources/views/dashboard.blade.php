@@ -20,7 +20,21 @@
 <input name="seller_name" placeholder="Nom du vendeur (facultatif)" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm">
 <input name="seller_phone" placeholder="Téléphone du vendeur (facultatif)" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm">
 <input name="source" value="Saisie manuelle" placeholder="Source" class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm">
-<button class="w-full rounded-xl bg-blue-600 px-4 py-3 font-bold hover:bg-blue-500">Enregistrer pour vérification</button></form></div>
+<button class="w-full rounded-xl bg-blue-600 px-4 py-3 font-bold hover:bg-blue-500">Enregistrer pour vérification</button></form>
+<div class="my-6 border-t border-white/10"></div>
+<h3 class="text-lg font-bold">Importer plusieurs annonces</h3>
+<p class="mb-3 mt-1 text-sm text-slate-400">Importe un fichier CSV (maximum 2 Mo et 100 annonces conseillées). Chaque annonce sera ajoutée « À vérifier ».</p>
+<form method="POST" action="{{ route('ads.import') }}" enctype="multipart/form-data" class="space-y-3">@csrf
+<input type="file" name="csv_file" accept=".csv,text/csv" required class="block w-full text-sm text-slate-300 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-600 file:px-3 file:py-2 file:font-semibold file:text-white">
+<button class="w-full rounded-xl border border-blue-500/40 bg-blue-500/10 px-4 py-3 font-bold text-blue-200 hover:bg-blue-500/20">Importer le fichier CSV</button>
+</form>
+<div class="mt-4 rounded-xl bg-slate-950 p-3 text-xs leading-6 text-slate-400">
+<p class="font-semibold text-slate-300">Colonnes obligatoires :</p>
+<p>title, description</p>
+<p class="mt-1 font-semibold text-slate-300">Colonnes facultatives :</p>
+<p>price, category, seller_name, seller_phone</p>
+<p class="mt-2">Séparateur accepté : virgule ou point-virgule. Les doublons (même titre et téléphone) sont ignorés.</p>
+</div></div>
 <div class="rounded-2xl border border-white/10 bg-slate-900 p-5"><div class="mb-5 flex items-center justify-between"><h3 class="text-lg font-bold">Annonces récentes</h3><span class="text-xs text-slate-500">{{ $ads->total() }} annonce(s)</span></div>
 <div class="space-y-4">@forelse($ads as $ad)
 <article class="rounded-xl border border-white/10 bg-slate-950/70 p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0 flex-1"><h4 class="font-bold">{{ $ad->title }}</h4><p class="mt-1 whitespace-pre-line text-sm text-slate-400">{{ $ad->description }}</p><p class="mt-3 text-xs text-slate-500">{{ $ad->category ?: 'Sans catégorie' }} · {{ $ad->seller_name ?: 'Vendeur non renseigné' }} · {{ $ad->seller_phone ?: 'Pas de téléphone' }}</p></div><span class="rounded-full px-3 py-1 text-xs font-semibold {{ $ad->status === 'approved' ? 'bg-emerald-500/15 text-emerald-300' : ($ad->status === 'rejected' ? 'bg-red-500/15 text-red-300' : ($ad->status === 'published' ? 'bg-blue-500/15 text-blue-300' : 'bg-amber-500/15 text-amber-300')) }}">{{ ['pending'=>'À vérifier','approved'=>'Approuvée','rejected'=>'Refusée','published'=>'Publiée'][$ad->status] ?? $ad->status }}</span></div>
