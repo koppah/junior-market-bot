@@ -1,12 +1,17 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
 
 return new class extends Migration {
     public function up(): void
     {
+        // Keep the migration safe to retry if the table was created by an earlier attempt.
+        if (Schema::hasTable('ads')) {
+            return;
+        }
+
         Schema::create('ads', function (Blueprint $table) {
             $table->id();
             $table->string('title');
@@ -16,7 +21,7 @@ return new class extends Migration {
             $table->string('seller_name')->nullable();
             $table->string('seller_phone', 40)->nullable();
             $table->string('source')->default('Saisie manuelle');
-            $table->string('status')->default('pending')->index();
+            $table->string('status')->default('pending');
             $table->text('admin_note')->nullable();
             $table->string('facebook_post_id')->nullable();
             $table->timestamps();
