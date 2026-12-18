@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Validator;
 
 class AdController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $counts = [
             'all' => Ad::count(),
@@ -17,9 +17,31 @@ class AdController extends Controller
             'rejected' => Ad::where('status', 'rejected')->count(),
             'published' => Ad::where('status', 'published')->count(),
         ];
-        $ads = Ad::latest()->paginate(10);
 
-        return view('dashboard', compact('counts', 'ads'));
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', 'in:pending,approved,rejected,published'],
+        ]);
+
+        $adsQuery = Ad::query()->latest();
+
+        if (! empty($filters['q'])) {
+            $term = trim($filters['q']);
+            $adsQuery->where(function ($query) use ($term) {
+                $query->where('title', 'like', "%{$term}%")
+                    ->orWhere('description', 'like', "%{$term}%")
+                    ->orWhere('seller_name', 'like', "%{$term}%")
+                    ->orWhere('seller_phone', 'like', "%{$term}%");
+            });
+        }
+
+        if (! empty($filters['status'])) {
+            $adsQuery->where('status', $filters['status']);
+        }
+
+        $ads = $adsQuery->paginate(10)->withQueryString();
+
+        return view('dashboard', compact('counts', 'ads', 'filters'));
     }
 
     public function store(Request $request)
@@ -88,7 +110,7 @@ class AdController extends Controller
 
         while (($values = fgetcsv($handle, 0, $delimiter)) !== false) {
             $line++;
-            if ($values === [null] || (count(array_filter($values, fn ($value) => trim((string) $value) !== '')) === 0)) {
+            if ($values === [null] || count(array_filter($values, fn ($value) => trim((string) $value) !== '')) === 0) {
                 continue;
             }
 
