@@ -1,3 +1,4 @@
+
 #!/bin/sh
 set -eu
 
@@ -14,7 +15,12 @@ if [ -z "${APP_KEY:-}" ]; then
 fi
 
 if [ "${RUN_MIGRATIONS:-false}" = "true" ]; then
-    php artisan migrate --force
+    echo "===== DEBUT DES MIGRATIONS ====="
+    php artisan migrate --force -vvv 2>&1 || {
+        echo "===== ECHEC MIGRATION : DIAGNOSTIC ====="
+        php artisan migrate:status -vvv 2>&1 || true
+        exit 1
+    }
 fi
 
 exec apache2-foreground
