@@ -35,7 +35,13 @@
 <p>price, category, seller_name, seller_phone</p>
 <p class="mt-2">Séparateur accepté : virgule ou point-virgule. Les doublons (même titre et téléphone) sont ignorés.</p>
 </div></div>
-<div class="rounded-2xl border border-white/10 bg-slate-900 p-5"><div class="mb-5 flex items-center justify-between"><h3 class="text-lg font-bold">Annonces récentes</h3><span class="text-xs text-slate-500">{{ $ads->total() }} annonce(s)</span></div>
+<div class="rounded-2xl border border-white/10 bg-slate-900 p-5"><div class="mb-5 flex flex-wrap items-center justify-between gap-3"><h3 class="text-lg font-bold">Annonces récentes</h3><span class="text-xs text-slate-500">{{ $ads->total() }} résultat(s)</span></div>
+<form method="GET" action="{{ route('dashboard') }}" class="mb-5 grid gap-3 sm:grid-cols-[1fr,190px,auto,auto]">
+<input type="search" name="q" value="{{ $filters['q'] ?? '' }}" maxlength="120" placeholder="Rechercher une annonce, un vendeur..." class="w-full rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm">
+<select name="status" class="rounded-xl border border-white/10 bg-slate-950 px-3 py-3 text-sm"><option value="">Tous les statuts</option><option value="pending" @selected(($filters['status'] ?? '')==='pending')>À vérifier</option><option value="approved" @selected(($filters['status'] ?? '')==='approved')>Approuvées</option><option value="rejected" @selected(($filters['status'] ?? '')==='rejected')>Refusées</option><option value="published" @selected(($filters['status'] ?? '')==='published')>Publiées</option></select>
+<button class="rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold hover:bg-blue-500">Rechercher</button>
+<a href="{{ route('dashboard') }}" class="rounded-xl border border-white/10 px-4 py-3 text-center text-sm text-slate-300 hover:bg-white/5">Effacer</a>
+</form>
 <div class="space-y-4">@forelse($ads as $ad)
 <article class="rounded-xl border border-white/10 bg-slate-950/70 p-4"><div class="flex flex-wrap items-start justify-between gap-3"><div class="min-w-0 flex-1"><h4 class="font-bold">{{ $ad->title }}</h4><p class="mt-1 whitespace-pre-line text-sm text-slate-400">{{ $ad->description }}</p><p class="mt-3 text-xs text-slate-500">{{ $ad->category ?: 'Sans catégorie' }} · {{ $ad->seller_name ?: 'Vendeur non renseigné' }} · {{ $ad->seller_phone ?: 'Pas de téléphone' }}</p></div><span class="rounded-full px-3 py-1 text-xs font-semibold {{ $ad->status === 'approved' ? 'bg-emerald-500/15 text-emerald-300' : ($ad->status === 'rejected' ? 'bg-red-500/15 text-red-300' : ($ad->status === 'published' ? 'bg-blue-500/15 text-blue-300' : 'bg-amber-500/15 text-amber-300')) }}">{{ ['pending'=>'À vérifier','approved'=>'Approuvée','rejected'=>'Refusée','published'=>'Publiée'][$ad->status] ?? $ad->status }}</span></div>
 @if($ad->price)<p class="mt-2 font-bold text-blue-300">{{ number_format((float)$ad->price, 0, ',', ' ') }} FCFA</p>@endif
