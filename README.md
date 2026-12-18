@@ -1,35 +1,38 @@
 # Junior Market Bot
 
-Application Laravel de préparation et de validation d'annonces avant publication sur une Page Facebook.
+Application Laravel de gestion d'annonces avec validation humaine avant toute diffusion.
 
-## Fonctionnement prévu
-1. Ajouter une annonce manuellement ou importer un contenu depuis une source autorisée.
-2. Ajouter une ou plusieurs photos, un titre, une description, un prix et une catégorie.
-3. Vérifier l'annonce dans le tableau de bord.
-4. Approuver ou refuser l'annonce.
-5. Après configuration de l'API Meta et des autorisations nécessaires, publier sur une Page Facebook.
+## MVP disponible
+- Connexion administrateur protégée par un mot de passe défini dans ADMIN_PASSWORD.
+- Tableau de bord avec compteurs par statut.
+- Création, consultation, validation, refus et suppression d'annonces.
+- Coordonnées vendeur facultatives.
+- Base PostgreSQL via DATABASE_URL (Neon recommandé).
 
-> Important : l'API WhatsApp ne permet pas de lire automatiquement n'importe quel groupe WhatsApp existant. Cette première version ne collecte donc pas les messages d'un groupe et ne conserve pas les coordonnées des vendeurs. L'intégration Meta sera activée uniquement avec les accès autorisés. La publication sur une Page Facebook est différente de la publication sur Facebook Marketplace.
+## Déploiement Render
+Le dépôt contient un Dockerfile. Sur Render, créer un Web Service depuis ce dépôt, choisir Docker, la branche main, et le plan Free.
 
-## Prérequis
-- PHP 8.2 ou supérieur
-- Composer
-- MySQL ou MariaDB
-- Node.js et npm (facultatifs pour les assets)
+Variables à configurer dans Render (ne jamais les écrire dans le dépôt) :
+- APP_ENV=production
+- APP_DEBUG=false
+- APP_URL=https://TON-SERVICE.onrender.com après création du service
+- ADMIN_PASSWORD : un mot de passe long et unique
+- DATABASE_URL : URL PostgreSQL fournie par Neon
+- DB_CONNECTION=pgsql
+- DB_SSLMODE=require
+- RUN_MIGRATIONS=true
 
-## Installation
-```bash
-composer install
-copy .env.example .env
-php artisan key:generate
-```
-Configure ensuite les paramètres MySQL dans `.env`, puis :
-```bash
-php artisan migrate
-php artisan serve
-```
+Le démarrage génère une clé Laravel si APP_KEY n'est pas fournie. Les migrations sont exécutées au démarrage uniquement si RUN_MIGRATIONS=true.
 
-Ouvre http://127.0.0.1:8000.
+## Installation locale
+1. Installer les dépendances avec Composer.
+2. Copier .env.example vers .env et configurer PostgreSQL.
+3. Exécuter php artisan key:generate puis php artisan migrate.
+4. Lancer php artisan serve.
 
-## État
-Socle initial du projet. L'authentification, la gestion complète des annonces, les téléversements sécurisés et la connexion Meta restent à développer/configurer.
+## Limites de cette version
+- La validation humaine est opérationnelle ; l'approbation ne publie pas automatiquement.
+- La publication Facebook Page nécessitera une application Meta, les permissions et un jeton d'accès valides.
+- L'import depuis WhatsApp n'est pas inclus : l'application ne lit pas automatiquement les groupes WhatsApp.
+- Le stockage local des fichiers sur une instance Render gratuite n'est pas durable ; les photos seront ajoutées après choix d'un stockage externe.
+- Le service Render gratuit peut se mettre en veille après inactivité.
