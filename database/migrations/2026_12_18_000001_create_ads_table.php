@@ -1,13 +1,19 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\\Database\\Migrations\\Migration;
+use Illuminate\\Database\\Schema\\Blueprint;
+use Illuminate\\Support\\Facades\\Schema;
 
 return new class extends Migration {
+    /**
+     * Run this single-table migration outside a wrapping transaction.
+     * This lets PostgreSQL report the original statement error directly
+     * instead of masking it with SQLSTATE 25P02.
+     */
+    public $withinTransaction = false;
+
     public function up(): void
     {
-        // Keep the migration safe to retry if the table was created by an earlier attempt.
         if (Schema::hasTable('ads')) {
             return;
         }
